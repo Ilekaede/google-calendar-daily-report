@@ -1,0 +1,10 @@
+{
+  "id": "google-calendar-daily-report",
+  "name": "Google Calendar Daily Report",
+  "version": "1.0.0",
+  "minAppVersion": "1.0.0",
+  "description": "Googleカレンダーから今日のイベント情報を取得して業務日報を生成します",
+  "author": "Your Name",
+  "authorUrl": "",
+  "isDesktopOnly": true
+}
