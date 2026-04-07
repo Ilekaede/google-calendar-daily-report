@@ -70,14 +70,18 @@ export default class GoogleCalendarDailyReportPlugin extends Plugin {
 
     try {
       new Notice("カレンダー情報を取得中...");
+      console.log("[GoogleCalendar] 日報生成 開始");
 
       const token = await this.ensureValidToken();
-      const events = await this.fetchTodayEvents(token);
-      await this.writeOrUpdateDailyNote(events);
+      console.log("[GoogleCalendar] トークン取得成功");
 
+      const events = await this.fetchTodayEvents(token);
+      console.log("[GoogleCalendar] 取得イベント数:", events.length);
+
+      await this.writeOrUpdateDailyNote(events);
       new Notice("業務日報を生成しました");
     } catch (e) {
-      console.error(e);
+      console.error("[GoogleCalendar] エラー:", e);
       new Notice(`エラーが発生しました: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
@@ -220,9 +224,11 @@ export default class GoogleCalendarDailyReportPlugin extends Plugin {
   // ===== Google Calendar API =====
 
   private async fetchTodayEvents(accessToken: string): Promise<CalendarEvent[]> {
+    console.log("[GoogleCalendar] fetchTodayEvents 開始");
     const now = new Date();
     const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    console.log("[GoogleCalendar] 取得期間:", startOfDay.toISOString(), "〜", endOfDay.toISOString());
 
     const params = new URLSearchParams({
       calendarId: "primary",
@@ -241,6 +247,8 @@ export default class GoogleCalendarDailyReportPlugin extends Plugin {
     if (response.status !== 200) {
       throw new Error(`カレンダー取得失敗: ${JSON.stringify(response.json)}`);
     }
+
+    console.log("[GoogleCalendar] API response:", JSON.stringify(response.json, null, 2));
 
     const items: CalendarEvent[] = (response.json.items ?? []).map(
       (item: Record<string, unknown>) => ({
