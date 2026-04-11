@@ -77,10 +77,11 @@ export default class GoogleCalendarDailyReportPlugin extends Plugin {
   private async fetchTodayEvents(): Promise<CalendarEvent[]> {
     console.log("[GoogleCalendar] fetchTodayEvents 開始");
 
-    const params = new URLSearchParams({ token: this.settings.gasToken });
     const response = await requestUrl({
-      url: `${this.settings.gasUrl}?${params}`,
-      method: "GET",
+      url: this.settings.gasUrl,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: this.settings.gasToken }),
     });
 
     if (response.status !== 200) {
