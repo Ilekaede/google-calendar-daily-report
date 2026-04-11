@@ -81,7 +81,12 @@ export default class GoogleCalendarDailyReportPlugin extends Plugin {
     });
 
     if (response.status !== 200) {
-      throw new Error(`カレンダー取得失敗: ${JSON.stringify(response.json)}`);
+      throw new Error(`カレンダー取得失敗 (status: ${response.status})`);
+    }
+
+    const contentType = response.headers?.["content-type"] ?? "";
+    if (contentType.includes("text/html") || response.text.trimStart().startsWith("<")) {
+      throw new Error("GASがHTMLを返しました。デプロイ設定の「アクセスできるユーザー」を「全員」にしてください。");
     }
 
     if (response.json.error) {
