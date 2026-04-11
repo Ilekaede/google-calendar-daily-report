@@ -9,9 +9,9 @@ Googleカレンダーから当日のイベント情報を取得し、Obsidianの
 
 | ファイル/ディレクトリ | 説明 |
 |---|---|
-| `main.ts` | プラグイン本体。OAuth認証、Google Calendar API連携、Obsidianノート生成を担う |
-| `utils.ts` | Markdown構築・カレンダーセクション置換・OAuth URLヘルパーなどのユーティリティ関数 |
-| `gas/Code.gs` | Google Apps Script版のカレンダー取得バックエンド（プラグイン版の代替実装） |
+| `main.ts` | プラグイン本体。GAS連携・Obsidianノート生成を担う |
+| `utils.ts` | Markdown構築・カレンダーセクション置換などの純粋関数 |
+| `gas/Code.gs` | カレンダー情報を取得するGoogle Apps Scriptのバックエンド |
 | `__tests__/` | Jest によるユニットテスト |
 | `manifest.json` | Obsidianプラグインのメタ情報（ID・バージョン・対応最小バージョン等） |
 | `esbuild.config.mjs` | esbuild によるバンドル設定 |
@@ -20,11 +20,9 @@ Googleカレンダーから当日のイベント情報を取得し、Obsidianの
 
 - **TypeScript** — プラグイン全体の実装言語
 - **Obsidian Plugin API** — リボンアイコン・設定タブ・Vault操作に使用
-- **Google Calendar API v3** — 当日のイベント一覧を取得
-- **OAuth 2.0（Authorization Code Flow）** — ローカルHTTPサーバーでコールバックを受け取り、CSRF対策として `state` パラメータによる検証を実施
+- **Google Apps Script** — カレンダー情報をWebhook（POSTエンドポイント）として提供。認証にはスクリプトプロパティで管理するトークンを使用
 - **esbuild** — TypeScript → JavaScript へのバンドル
 - **Jest / ts-jest** — ユニットテスト
-- **Google Apps Script** — プラグイン版の代替として、GASからカレンダー情報をWebhookで提供する実装
 
 ## テンプレートのイメージ
 
@@ -48,12 +46,21 @@ Googleカレンダーから当日のイベント情報を取得し、Obsidianの
 
 ## セットアップ
 
-### 1. Google Cloud Consoleで OAuth クライアントを作成
+### 1. Google Apps Script を準備する
 
-1. [Google Cloud Console](https://console.cloud.google.com/) でプロジェクトを作成
-2. 「APIとサービス」→「認証情報」→「OAuthクライアントID」を作成
-3. アプリケーションの種類：**デスクトップアプリ**
-4. リダイレクトURIに `http://localhost` を追加
+1. [Google Apps Script](https://script.google.com/) で新しいプロジェクトを作成
+2. `gas/Code.gs` の内容を貼り付ける
+3. 「プロジェクトの設定」→「スクリプトプロパティ」に以下を追加
+
+| キー | 値 |
+|---|---|
+| `MY_API_TOKEN` | 任意のトークン文字列（プラグイン側と合わせる） |
+| `CALENDAR_ID` | GoogleカレンダーのカレンダーID |
+
+4. 「デプロイ」→「新しいデプロイ」→ 種類：**ウェブアプリ**
+   - 「次のユーザーとして実行」：自分
+   - 「アクセスできるユーザー」：**全員**
+5. デプロイURLをコピーしておく
 
 ### 2. プラグインのインストール
 
@@ -70,17 +77,20 @@ npm run build
 
 ### 3. プラグインの設定
 
-Obsidianの設定画面から「Google Calendar Daily Report」を有効化し、**クライアントID** と **クライアントシークレット** を入力してください。
+Obsidianの設定画面から「Google Calendar Daily Report」を有効化し、以下を入力してください。
+
+- **GAS API URL** — 手順1でコピーしたデプロイURL
+- **APIトークン** — スクリプトプロパティに設定した `MY_API_TOKEN` の値
 
 ### 4. 日報を生成する
 
-左のリボンアイコン（カレンダーアイコン）をクリックすると、初回はブラウザでGoogle認証が開きます。認証後、当日の業務日報ノートが自動生成されます。
+左のリボンアイコン（カレンダーアイコン）をクリックすると、当日の業務日報ノートが自動生成されます。
 
 ## 開発
 
 ```bash
-npm run dev          # 開発ビルド（ウォッチモード）
-npm run build        # 本番ビルド
-npm test             # テスト実行
+npm run dev            # 開発ビルド（ウォッチモード）
+npm run build          # 本番ビルド
+npm test               # テスト実行
 npm run test:coverage  # カバレッジ付きテスト
 ```
