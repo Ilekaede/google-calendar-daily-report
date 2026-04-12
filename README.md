@@ -2,7 +2,8 @@
 
 Googleカレンダーから当日のイベント情報を取得し、Obsidianの業務日報ノートを自動生成するObsidianプラグインです。
 
-<img width="800" alt="Flowchart Whiteboard in Bright Green Lime Green Pink Corporate Neon Style" src="https://github.com/user-attachments/assets/33ff5939-bd51-4de1-961e-ed6869585f72" />
+![Flowchart Whiteboard in Bright Green Lime Green Pink Corporate Neon Style](https://github.com/user-attachments/assets/5b57a00b-96ad-4212-bf74-ff781d309869)
+
 
 
 ## 内容物
